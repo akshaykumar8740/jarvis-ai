@@ -8,9 +8,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
- <video autoplay muted loop playsinline poster="wallpaper-fallback.jpg" id="video-wallpaper">
-    <source src="wallpaper.mp4" type="video/mp4">
-  </video>
+
     <div class="container">
         <div class="header">
             <div class="arc-reactor">
@@ -21,13 +19,13 @@
                 <p class="subtitle" id="statusText">Online • Ready</p>
             </div>
             <!-- Mute / Unmute Button -->
-            <button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
+            <button type="button" class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
         </div>
 
         <!-- API Key Section (Auto-hide) -->
         <div id="keySection">
             <input type="password" id="apiKey" placeholder="Paste your Gemini API Key here...">
-            <button class="save-btn" onclick="saveKey()">Save Key</button>
+            <button type="button" class="save-btn" onclick="saveKey()">Save Key</button>
         </div>
 
         <!-- Chat Messages Box -->
@@ -38,8 +36,8 @@
         <!-- Typing + Mic Input Area -->
         <div class="input-area">
             <input type="text" id="userInput" placeholder="Message likhein..." onkeypress="handleEnter(event)">
-            <button class="icon-btn" onclick="sendText()" title="Send">➤</button>
-            <button class="icon-btn mic-btn" id="micBtn" onclick="startListening()" title="Speak">🎤</button>
+            <button type="button" class="icon-btn" onclick="sendText()" title="Send">➤</button>
+            <button type="button" class="icon-btn mic-btn" id="micBtn" onclick="startListening()" title="Speak">🎤</button>
         </div>
 
         <p id="changeKeyLink" class="change-key" onclick="showKeyBox()" style="display: none;">
@@ -47,6 +45,173 @@
         </p>
     </div>
 
-    <script src="jarvis.js"></script>
+    <script>
+        let isMuted = false;
+
+        window.onload = function() {
+            const savedKey = localStorage.getItem("gemini_key");
+            if (savedKey) {
+                document.getElementById("apiKey").value = savedKey;
+                hideKeyBox();
+            }
+        };
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const btn = document.getElementById("muteBtn");
+            btn.innerText = isMuted ? "🔇" : "🔊";
+            if (isMuted) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function hideKeyBox() {
+            document.getElementById("keySection").style.display = "none";
+            document.getElementById("changeKeyLink").style.display = "block";
+        }
+
+        function showKeyBox() {
+            document.getElementById("keySection").style.display = "flex";
+            document.getElementById("changeKeyLink").style.display = "none";
+        }
+
+        function saveKey() {
+            const key = document.getElementById("apiKey").value.trim();
+            if (!key) {
+                alert("Pehle apna Gemini API Key paste karein!");
+                return;
+            }
+            localStorage.setItem("gemini_key", key);
+            hideKeyBox();
+            setStatus("API Key Saved • Ready");
+        }
+
+        function setStatus(text) {
+            document.getElementById("statusText").innerText = text;
+        }
+
+        function addMessage(text, sender) {
+            const chatBox = document.getElementById("chatBox");
+            const msgDiv = document.createElement("div");
+            msgDiv.classList.add("msg");
+            msgDiv.classList.add(sender === "user" ? "user-msg" : "jarvis-msg");
+            msgDiv.innerText = text;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function speak(text) {
+            if (isMuted) return;
+            window.speechSynthesis.cancel();
+            const cleanText = text.replace(/[*#_`]/g, "");
+            const speech = new SpeechSynthesisUtterance(cleanText);
+            speech.lang = "hi-IN";
+            window.speechSynthesis.speak(speech);
+        }
+
+        function handleEnter(event) {
+            if (event.key === "Enter") {
+                sendText();
+            }
+        }
+
+        function sendText() {
+            const input = document.getElementById("userInput");
+            const message = input.value.trim();
+            if (!message) return;
+            input.value = "";
+            processCommand(message);
+        }
+
+        function startListening() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Aapka browser voice support nahi karta, Google Chrome use karein.");
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            const micBtn = document.getElementById("micBtn");
+            recognition.lang = "hi-IN";
+            
+            setStatus("Listening... Boliye!");
+            micBtn.classList.add("listening");
+            recognition.start();
+
+            recognition.onresult = function(event) {
+                micBtn.classList.remove("listening");
+                const command = event.results[0][0].transcript;
+                processCommand(command);
+            };
+
+            recognition.onerror = function() {
+                micBtn.classList.remove("listening");
+                setStatus("Online • Ready");
+            };
+
+            recognition.onend = function() {
+                micBtn.classList.remove("listening");
+            };
+        }
+
+        async function processCommand(command) {
+            const key = document.getElementById("apiKey").value.trim() || localStorage.getItem("gemini_key");
+            if (!key) {
+                alert("Pehle apna Gemini API Key paste karein!");
+                showKeyBox();
+                return;
+            }
+            localStorage.setItem("gemini_key", key);
+            hideKeyBox();
+
+            addMessage(command, "user");
+
+            const lowerCmd = command.toLowerCase();
+            if (lowerCmd.includes("open youtube")) {
+                const reply = "Opening YouTube...";
+                addMessage(reply, "jarvis");
+                speak(reply);
+                window.open("https://youtube.com", "_blank");
+                return;
+            }
+            if (lowerCmd.includes("open google")) {
+                const reply = "Opening Google...";
+                addMessage(reply, "jarvis");
+                speak(reply);
+                window.open("https://google.com", "_blank");
+                return;
+            }
+
+            setStatus("Jarvis is thinking...");
+
+            try {
+                const url = "https://googleapis.com" + key;
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: "Answer briefly and helpfully in the same language (Hindi/Hinglish/English) like Jarvis: " + command }] }]
+                    })
+                });
+
+                const data = await res.json();
+                if (data.error) {
+                    addMessage("API Error: " + data.error.message, "jarvis");
+                    setStatus("Error");
+                    showKeyBox();
+                    return;
+                }
+
+                const reply = data.candidates[0].content.parts[0].text;
+                addMessage(reply, "jarvis");
+                speak(reply);
+                setStatus("Online • Ready");
+            } catch (err) {
+                addMessage("Network Error: Internet connection check karein.", "jarvis");
+                setStatus("Offline");
+            }
+        }
+    </script>
 </body>
 </html>
+
