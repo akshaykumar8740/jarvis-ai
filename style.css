@@ -1,0 +1,141 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: radial-gradient(circle at center, #0a192f 0%, #020617 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    background: rgba(15, 23, 42, 0.8);
+    border: 2px solid #00f3ff;
+    box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
+    border-radius: 20px;
+    padding: 35px 25px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+}
+
+.arc-reactor {
+    background-image: url("icon.png");
+    background-size: cover;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    border: 4px solid #00f3ff;
+    box-shadow: 0 0 20px #00f3ff, inset 0 0 15px #00f3ff;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 15px #00f3ff; }
+    50% { transform: scale(1.05); box-shadow: 0 0 30px #00f3ff; }
+    100% { transform: scale(0.95); box-shadow: 0 0 15px #00f3ff; }
+}
+
+h1 {
+    color: #00f3ff;
+    letter-spacing: 5px;
+    font-size: 2rem;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    margin-bottom: 25px;
+}
+
+#keySection {
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 1px solid #00f3ff;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+    outline: none;
+}
+
+input:focus {
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+.save-btn {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #00f3ff;
+    border-radius: 10px;
+    background: transparent;
+    color: #00f3ff;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.save-btn:hover {
+    background: rgba(0, 243, 255, 0.15);
+}
+
+#micBtn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #00f3ff;
+    color: #020617;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#micBtn:hover {
+    background: #38bdf8;
+    box-shadow: 0 0 20px #00f3ff;
+}
+
+.response-box {
+    margin-top: 25px;
+    padding: 15px;
+    background: rgba(2, 6, 23, 0.7);
+    border-left: 4px solid #00f3ff;
+    border-radius: 8px;
+    text-align: left;
+    min-height: 70px;
+}
+
+#status {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #f8fafc;
+}
+
+.change-key {
+    margin-top: 15px;
+    font-size: 0.8rem;
+    color: #64748b;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.change-key:hover {
+    color: #00f3ff;
+}

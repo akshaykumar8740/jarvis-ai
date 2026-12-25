@@ -1,0 +1,101 @@
+window.onload = function() {
+    const savedKey = localStorage.getItem("gemini_key");
+    if (savedKey) {
+        document.getElementById("apiKey").value = savedKey;
+        hideKeyBox();
+    }
+};
+
+function hideKeyBox() {
+    document.getElementById("keySection").style.display = "none";
+    document.getElementById("changeKeyLink").style.display = "block";
+}
+
+function showKeyBox() {
+    document.getElementById("keySection").style.display = "block";
+    document.getElementById("changeKeyLink").style.display = "none";
+}
+
+function saveKey() {
+    const key = document.getElementById("apiKey").value.trim();
+    if (!key) {
+        alert("Pehle apna Gemini API Key paste karein!");
+        return;
+    }
+    localStorage.setItem("gemini_key", key);
+    hideKeyBox();
+    document.getElementById("status").innerText = "API Key saved! Ab Tap to Speak dabayein.";
+}
+
+function speak(text) {
+    document.getElementById("status").innerText = "Jarvis: " + text;
+    window.speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(text);
+    window.speechSynthesis.speak(speech);
+}
+
+function startListening() {
+    const key = document.getElementById("apiKey").value.trim() || localStorage.getItem("gemini_key");
+    if (!key) {
+        alert("Pehle apna Gemini API Key paste karein!");
+        showKeyBox();
+        return;
+    }
+    localStorage.setItem("gemini_key", key);
+    hideKeyBox();
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert("Aapka browser voice support nahi karta, Google Chrome use karein.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    document.getElementById("status").innerText = "Listening... Boliye!";
+    recognition.start();
+
+    recognition.onresult = async function(event) {
+        const command = event.results[0][0].transcript;
+        document.getElementById("status").innerText = "You: " + command;
+
+        const lowerCmd = command.toLowerCase();
+        if (lowerCmd.includes("open youtube")) {
+            speak("Opening YouTube");
+            window.open("https://youtube.com", "_blank");
+            return;
+        }
+        if (lowerCmd.includes("open google")) {
+            speak("Opening Google");
+            window.open("https://google.com", "_blank");
+            return;
+        }
+
+        try {
+            const url = "https://googleapis.com" + key;
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: "Answer briefly in 1-2 sentences like Jarvis: " + command }] }]
+                })
+            });
+
+            const data = await res.json();
+            if (data.error) {
+                document.getElementById("status").innerText = "API Error: " + data.error.message;
+                showKeyBox();
+                return;
+            }
+
+            const reply = data.candidates[0].content.parts[0].text;
+            speak(reply);
+        } catch (err) {
+            document.getElementById("status").innerText = "Network Error: Internet connection check karein.";
+        }
+    };
+
+    recognition.onerror = function() {
+        document.getElementById("status").innerText = "Awaaz sunai nahi di, dubara button dabayein.";
+    };
+}
