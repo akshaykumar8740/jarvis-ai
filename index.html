@@ -30,11 +30,11 @@
         </div>
 
         <div class="chat-box" id="chatBox">
-            <div class="msg jarvis-msg">Hello! Main Jarvis hoon. Aap Hindi ya English mein bol kar ya likh kar baat kar sakte hain.</div>
+            <div class="msg jarvis-msg">Dhan Nirankar Ji Maharaj! das aapki kya seva kar sakta hai.</div>
         </div>
 
         <div class="input-area">
-            <input type="text" id="userInput" placeholder="Message likhein..." onkeypress="handleEnter(event)">
+            <input type="text" id="userInput" placeholder="Seva likhein..." onkeypress="handleEnter(event)">
             <button type="button" class="icon-btn" onclick="sendText()" title="Send">➤</button>
             <button type="button" class="icon-btn mic-btn" id="micBtn" onclick="startListening()" title="Speak">🎤</button>
         </div>
@@ -192,7 +192,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: "Answer briefly and helpfully in the same language (Hindi/Hinglish/English) like Jarvis: " + command }] }]
+                        contents: [{ parts: [{ text: "Answer briefly and helpfully in the same language (Hindi/Hinglish/English) like Nirankari: " + command }] }]
                     })
                 });
 
