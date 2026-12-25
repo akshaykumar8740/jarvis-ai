@@ -1,6 +1,8 @@
 {
+  "id": "/",
   "name": "JARVIS AI Assistant",
   "short_name": "JARVIS",
+  "description": "Personal AI Voice and Chat Assistant",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#020617",
@@ -9,7 +11,9 @@
     {
       "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
+
