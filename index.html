@@ -12,10 +12,12 @@
     <div class="container">
         <div class="header">
             <div class="arc-reactor"></div>
-            <div>
+            <div class="title-area">
                 <h1>J.A.R.V.I.S</h1>
                 <p class="subtitle" id="statusText">Online • Ready</p>
             </div>
+            <!-- Mute / Unmute Button -->
+            <button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
         </div>
 
         <!-- API Key Section (Auto-hide) -->
@@ -26,7 +28,7 @@
 
         <!-- Chat Messages Box -->
         <div class="chat-box" id="chatBox">
-            <div class="msg jarvis-msg">Hello! Main Jarvis hoon. Aap likh kar ya bol kar mujhse baat kar sakte hain.</div>
+            <div class="msg jarvis-msg">Hello! Main Jarvis hoon. Aap Hindi ya English mein bol kar ya likh kar baat kar sakte hain.</div>
         </div>
 
         <!-- Typing + Mic Input Area -->
@@ -44,4 +46,3 @@
     <script src="jarvis.js"></script>
 </body>
 </html>
-
