@@ -12,7 +12,7 @@ function hideKeyBox() {
 }
 
 function showKeyBox() {
-    document.getElementById("keySection").style.display = "block";
+    document.getElementById("keySection").style.display = "flex";
     document.getElementById("changeKeyLink").style.display = "none";
 }
 
@@ -24,17 +24,80 @@ function saveKey() {
     }
     localStorage.setItem("gemini_key", key);
     hideKeyBox();
-    document.getElementById("status").innerText = "API Key saved! Ab Tap to Speak dabayein.";
+    setStatus("API Key Saved • Ready");
+}
+
+function setStatus(text) {
+    document.getElementById("statusText").innerText = text;
+}
+
+// Chat box me message jodne ka function
+function addMessage(text, sender) {
+    const chatBox = document.getElementById("chatBox");
+    const msgDiv = document.createElement("div");
+    msgDiv.classList.add("msg");
+    msgDiv.classList.add(sender === "user" ? "user-msg" : "jarvis-msg");
+    msgDiv.innerText = text;
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
 }
 
 function speak(text) {
-    document.getElementById("status").innerText = "Jarvis: " + text;
     window.speechSynthesis.cancel();
     const speech = new SpeechSynthesisUtterance(text);
     window.speechSynthesis.speak(speech);
 }
 
+// Enter dabane par message bhejne ke liye
+function handleEnter(event) {
+    if (event.key === "Enter") {
+        sendText();
+    }
+}
+
+// Typing se bheja gaya message
+function sendText() {
+    const input = document.getElementById("userInput");
+    const message = input.value.trim();
+    if (!message) return;
+    input.value = "";
+    processCommand(message);
+}
+
+// Voice se bola gaya message
 function startListening() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert("Aapka browser voice support nahi karta, Google Chrome use karein.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    const micBtn = document.getElementById("micBtn");
+    recognition.lang = "en-US";
+    
+    setStatus("Listening... Boliye!");
+    micBtn.classList.add("listening");
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        micBtn.classList.remove("listening");
+        const command = event.results[0][0].transcript;
+        processCommand(command);
+    };
+
+    recognition.onerror = function() {
+        micBtn.classList.remove("listening");
+        setStatus("Online • Ready");
+    };
+
+    recognition.onend = function() {
+        micBtn.classList.remove("listening");
+    };
+}
+
+// Main function jo chat + voice dono ko handle karta hai
+async function processCommand(command) {
     const key = document.getElementById("apiKey").value.trim() || localStorage.getItem("gemini_key");
     if (!key) {
         alert("Pehle apna Gemini API Key paste karein!");
@@ -44,58 +107,52 @@ function startListening() {
     localStorage.setItem("gemini_key", key);
     hideKeyBox();
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-        alert("Aapka browser voice support nahi karta, Google Chrome use karein.");
+    // User ka message chat me dikhayein
+    addMessage(command, "user");
+
+    const lowerCmd = command.toLowerCase();
+    if (lowerCmd.includes("open youtube")) {
+        const reply = "Opening YouTube...";
+        addMessage(reply, "jarvis");
+        speak(reply);
+        window.open("https://youtube.com", "_blank");
+        return;
+    }
+    if (lowerCmd.includes("open google")) {
+        const reply = "Opening Google...";
+        addMessage(reply, "jarvis");
+        speak(reply);
+        window.open("https://google.com", "_blank");
         return;
     }
 
-    const recognition = new SpeechRecognition();
-    recognition.lang = "en-US";
-    document.getElementById("status").innerText = "Listening... Boliye!";
-    recognition.start();
+    setStatus("Jarvis is thinking...");
 
-    recognition.onresult = async function(event) {
-        const command = event.results[0][0].transcript;
-        document.getElementById("status").innerText = "You: " + command;
+    try {
+        const url = "https://googleapis.com" + key;
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: "Answer briefly and helpfully like Jarvis: " + command }] }]
+            })
+        });
 
-        const lowerCmd = command.toLowerCase();
-        if (lowerCmd.includes("open youtube")) {
-            speak("Opening YouTube");
-            window.open("https://youtube.com", "_blank");
+        const data = await res.json();
+        if (data.error) {
+            addMessage("API Error: " + data.error.message, "jarvis");
+            setStatus("Error");
+            showKeyBox();
             return;
         }
-        if (lowerCmd.includes("open google")) {
-            speak("Opening Google");
-            window.open("https://google.com", "_blank");
-            return;
-        }
 
-        try {
-            const url = "https://googleapis.com" + key;
-            const res = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: "Answer briefly in 1-2 sentences like Jarvis: " + command }] }]
-                })
-            });
-
-            const data = await res.json();
-            if (data.error) {
-                document.getElementById("status").innerText = "API Error: " + data.error.message;
-                showKeyBox();
-                return;
-            }
-
-            const reply = data.candidates[0].content.parts[0].text;
-            speak(reply);
-        } catch (err) {
-            document.getElementById("status").innerText = "Network Error: Internet connection check karein.";
-        }
-    };
-
-    recognition.onerror = function() {
-        document.getElementById("status").innerText = "Awaaz sunai nahi di, dubara button dabayein.";
-    };
+        const reply = data.candidates[0].content.parts[0].text;
+        addMessage(reply, "jarvis");
+        speak(reply);
+        setStatus("Online • Ready");
+    } catch (err) {
+        addMessage("Network Error: Internet connection check karein.", "jarvis");
+        setStatus("Offline");
+    }
 }
+
