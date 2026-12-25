@@ -1,3 +1,5 @@
+let isMuted = false;
+
 window.onload = function() {
     const savedKey = localStorage.getItem("gemini_key");
     if (savedKey) {
@@ -5,6 +7,15 @@ window.onload = function() {
         hideKeyBox();
     }
 };
+
+function toggleMute() {
+    isMuted = !isMuted;
+    const btn = document.getElementById("muteBtn");
+    btn.innerText = isMuted ? "🔇" : "🔊";
+    if (isMuted) {
+        window.speechSynthesis.cancel();
+    }
+}
 
 function hideKeyBox() {
     document.getElementById("keySection").style.display = "none";
@@ -31,7 +42,6 @@ function setStatus(text) {
     document.getElementById("statusText").innerText = text;
 }
 
-// Chat box me message jodne ka function
 function addMessage(text, sender) {
     const chatBox = document.getElementById("chatBox");
     const msgDiv = document.createElement("div");
@@ -43,19 +53,21 @@ function addMessage(text, sender) {
 }
 
 function speak(text) {
+    if (isMuted) return; // Agar mute hai toh nahi bolega
     window.speechSynthesis.cancel();
-    const speech = new SpeechSynthesisUtterance(text);
+    // Markdown symbols (* ya #) hatakar saaf bolega
+    const cleanText = text.replace(/[*#_`]/g, "");
+    const speech = new SpeechSynthesisUtterance(cleanText);
+    speech.lang = "hi-IN";
     window.speechSynthesis.speak(speech);
 }
 
-// Enter dabane par message bhejne ke liye
 function handleEnter(event) {
     if (event.key === "Enter") {
         sendText();
     }
 }
 
-// Typing se bheja gaya message
 function sendText() {
     const input = document.getElementById("userInput");
     const message = input.value.trim();
@@ -64,7 +76,6 @@ function sendText() {
     processCommand(message);
 }
 
-// Voice se bola gaya message
 function startListening() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -74,7 +85,7 @@ function startListening() {
 
     const recognition = new SpeechRecognition();
     const micBtn = document.getElementById("micBtn");
-    recognition.lang = "en-US";
+    recognition.lang = "hi-IN"; // Hindi aur English dono samjhega
     
     setStatus("Listening... Boliye!");
     micBtn.classList.add("listening");
@@ -96,7 +107,6 @@ function startListening() {
     };
 }
 
-// Main function jo chat + voice dono ko handle karta hai
 async function processCommand(command) {
     const key = document.getElementById("apiKey").value.trim() || localStorage.getItem("gemini_key");
     if (!key) {
@@ -107,7 +117,6 @@ async function processCommand(command) {
     localStorage.setItem("gemini_key", key);
     hideKeyBox();
 
-    // User ka message chat me dikhayein
     addMessage(command, "user");
 
     const lowerCmd = command.toLowerCase();
@@ -134,7 +143,7 @@ async function processCommand(command) {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                contents: [{ parts: [{ text: "Answer briefly and helpfully like Jarvis: " + command }] }]
+                contents: [{ parts: [{ text: "Answer briefly and helpfully in the same language (Hindi/Hinglish/English) like Jarvis: " + command }] }]
             })
         });
 
@@ -155,4 +164,3 @@ async function processCommand(command) {
         setStatus("Offline");
     }
 }
-
