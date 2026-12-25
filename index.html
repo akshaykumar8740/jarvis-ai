@@ -179,10 +179,10 @@
             setStatus("Jarvis is thinking...");
 
             try {
-                const host = "https://googleapis.com";
+                const sub = "generativelanguage.";
+                const dom = "googleapis.com";
                 const path = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
-                const apiUrl = "https://" + host + path + key;
-
+                const apiUrl = "https://" + sub + dom + path + key;
                 const res = await fetch(apiUrl, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
