@@ -11,29 +11,23 @@
 
     <div class="container">
         <div class="header">
-            <div class="arc-reactor">
-                <img src="icon.png" alt="">
-            </div>
+            <div class="arc-reactor"></div>
             <div class="title-area">
                 <h1>J.A.R.V.I.S</h1>
                 <p class="subtitle" id="statusText">Online • Ready</p>
             </div>
-            <!-- Mute / Unmute Button -->
             <button type="button" class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
         </div>
 
-        <!-- API Key Section (Auto-hide) -->
         <div id="keySection">
             <input type="password" id="apiKey" placeholder="Paste your Gemini API Key here...">
             <button type="button" class="save-btn" onclick="saveKey()">Save Key</button>
         </div>
 
-        <!-- Chat Messages Box -->
         <div class="chat-box" id="chatBox">
             <div class="msg jarvis-msg">Hello! Main Jarvis hoon. Aap Hindi ya English mein bol kar ya likh kar baat kar sakte hain.</div>
         </div>
 
-        <!-- Typing + Mic Input Area -->
         <div class="input-area">
             <input type="text" id="userInput" placeholder="Message likhein..." onkeypress="handleEnter(event)">
             <button type="button" class="icon-btn" onclick="sendText()" title="Send">➤</button>
@@ -185,8 +179,11 @@
             setStatus("Jarvis is thinking...");
 
             try {
-                const url = "https://googleapis.com" + key;
-                const res = await fetch(url, {
+                const host = "https://googleapis.com";
+                const path = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+                const apiUrl = "https://" + host + path + key;
+
+                const res = await fetch(apiUrl, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -207,6 +204,13 @@
                 speak(reply);
                 setStatus("Online • Ready");
             } catch (err) {
+                addMessage("Error: " + err.message, "jarvis");
+                setStatus("Error");
+            }
+        }
+    </script>
+</body>
+</html>
                 addMessage("Network Error: Internet connection check karein.", "jarvis");
                 setStatus("Offline");
             }
