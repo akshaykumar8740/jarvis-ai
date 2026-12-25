@@ -5,18 +5,19 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-#video-wallpaper {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  object-fit: cover; /* Fills the screen cleanly without distortion */
-  z-index: -1;       /* Keeps it behind all page elements */
-  pointer-events: none; /* Prevents accidental clicks/taps on the video */
+/* Background Video ko poori screen par fix karne ke liye */
+#bgVideo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: -1;
 }
 
 body {
+    background: transparent !important;
     background-image: url('');
     background: radial-gradient(circle at center, #0a192f 0%, #020617 100%);
     color: #e2e8f0;
