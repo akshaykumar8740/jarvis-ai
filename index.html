@@ -15,7 +15,8 @@
                 <img src="image.png" alt="">
             </div>
             <div class="title-area">
-                <h2>SATGURU MATA SUDHIKSH JI MAHARAJ</h2>
+                <h1>Jarvis AI</h1>
+                <h2>🙏🙏Dhan Nirankar Ji🙏🙏<h2>
                 <p class="subtitle" id="statusText">Online • Ready</p>
             </div>
             <button type="button" class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
@@ -27,7 +28,7 @@
         </div>
 
         <div class="chat-box" id="chatBox">
-            <div class="msg jarvis-msg">Dhan Nirankar Ji Maharaj! das aapki kya seva kar sakta hai.</div>
+            <div class="msg jarvis-msg">Jarvis AI, Maharaj mai kya kar sakta hu aapke liye.</div>
         </div>
 
         <div class="input-area">
@@ -98,12 +99,17 @@
 
         function speak(text) {
             if (isMuted) return;
-            window.speechSynthesis.cancel();
-            const cleanText = text.replace(/[*#_`]/g, "");
-            const speech = new SpeechSynthesisUtterance(cleanText);
-            speech.lang = "hi-IN";
-            window.speechSynthesis.speak(speech);
+            if ('speechSynthesis' in window) {
+              window.speechSynthesis.cancel();
+              const cleanText = text.replace(/[*#_`]/g, "");
+              const speech = new SpeechSynthesisUtterance(cleanText);
+              speech.lang = "hi-IN";
+              window.speechSynthesis.speak(speech);
+            } else {
+              console.log("Speech synthesis is not supported in this app.");
+            }
         }
+
 
         function handleEnter(event) {
             if (event.key === "Enter") {
@@ -189,7 +195,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: "Answer briefly and helpfully in the same language (Hindi/Hinglish) like Nirankari, name is Das: " + command }] }]
+                        contents: [{ parts: [{ text: "Answer briefly and helpfully in the same language (Hindi/Hinglish) like Nirankari and friend, name is Das: " + command }] }]
                     })
                 });
 
