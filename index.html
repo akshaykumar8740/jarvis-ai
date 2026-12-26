@@ -7,6 +7,35 @@
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="stylesheet" href="style.css">
     <script src="https://cloudflare.com"></script>
+
+    <style>
+        .action-btn-group { margin-top: 10px; display: flex; gap: 10px; position: relative; z-index: 10; }
+        .deco-btn {
+            position: relative; display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 8px;
+            cursor: pointer; transition: all 0.25s ease;
+        }
+        .copy-deco { background: rgba(0, 243, 255, 0.12); color: #00f3ff; border: 1px solid rgba(0, 243, 255, 0.5); box-shadow: 0 0 8px rgba(0, 243, 255, 0.2); }
+        .pdf-deco { background: rgba(255, 71, 87, 0.15); color: #ff6b81; border: 1px solid rgba(255, 107, 129, 0.6); box-shadow: 0 0 8px rgba(255, 71, 87, 0.2); }
+        .deco-btn:active { transform: scale(0.94); }
+
+        /* Upar udne wala animation */
+        .float-toast {
+            position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+            background: #0f172a; color: #00f3ff; border: 1px solid #00f3ff;
+            padding: 3px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: bold;
+            white-space: nowrap; pointer-events: none; z-index: 99;
+            animation: floatUpFade 1.2s ease-out forwards;
+        }
+        .pdf-toast { color: #ff6b81; border-color: #ff6b81; }
+
+        @keyframes floatUpFade {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+            40% { opacity: 1; transform: translate(-50%, -22px) scale(1.05); }
+            100% { opacity: 0; transform: translate(-50%, -42px) scale(0.95); }
+        }
+    </style>
+
 </head>
 
 <body>
@@ -88,35 +117,56 @@
             document.getElementById("statusText").innerText = text;
         }
 
+        function showFloatingText(btn, label, isPdf = false) {
+            const toast = document.createElement("span");
+            toast.className = "float-toast" + (isPdf ? " pdf-toast" : "");
+            toast.innerText = label;
+            btn.appendChild(toast);
+            setTimeout(() => toast.remove(), 1200);
+        }
+
         function addMessage(text, sender) {
             const chatBox = document.getElementById("chatBox");
             const msgDiv = document.createElement("div");
-            msgDiv.classList.add("msg");
-            msgDiv.classList.add(sender === "user" ? "user-msg" : "jarvis-msg");
+            msgDiv.classList.add("msg", sender === "user" ? "user-msg" : "jarvis-msg");
 
             const textSpan = document.createElement("div");
             textSpan.innerText = text;
             msgDiv.appendChild(textSpan);
 
-         // Sirf Jarvis ke jawab ke neeche PDF aur Copy buttons lagane ke liye
             if (sender === "jarvis") {
                 const btnGroup = document.createElement("div");
-                btnGroup.style.cssText = "margin-top: 8px; display: flex; gap: 8px;";
+                btnGroup.className = "action-btn-group";
 
-        // 1. Copy Button
+                const copyIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+                const checkIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2ed573" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                const pdfIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15l3 3 3-3"></path></svg>`;
+
+                // Copy Button
                 const copyBtn = document.createElement("button");
-                copyBtn.innerText = "©️";
-                copyBtn.style.cssText = "padding: 4px 8px; font-size: 0.75rem; background: rgba(15, 23, 42, 0.6); color: #00f3ff; border: 1px solid #00f3ff; border-radius: 6px; cursor: pointer; font-weight: bold;";
+                copyBtn.type = "button";
+                copyBtn.className = "deco-btn copy-deco";
+                copyBtn.innerHTML = `${copyIcon} <span>Copy</span>`;
                 copyBtn.onclick = function() {
-                    navigator.clipboard.writeText(text);
-                    copyBtn.innerText = "✅";
-                    setTimeout(() => { copyBtn.innerText = "©️"; }, 2000);
+                    const temp = document.createElement("textarea");
+                    temp.value = text;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand("copy");
+                    document.body.removeChild(temp);
+
+                    showFloatingText(copyBtn, "✨ Copied!", false);
+                    copyBtn.innerHTML = `${checkIcon} <span style="color:#2ed573;">Done</span>`;
+                    setTimeout(() => { copyBtn.innerHTML = `${copyIcon} <span>Copy</span>`; }, 1500);
                 };
-               // 2. PDF Button
+
+                // PDF Button
                 const pdfBtn = document.createElement("button");
-                pdfBtn.innerText = "PDF";
-                pdfBtn.style.cssText = "padding: 4px 8px; font-size: 0.75rem; background: rgba(15, 23, 42, 0.2); color: blue; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;";
+                pdfBtn.type = "button";
+                pdfBtn.className = "deco-btn pdf-deco";
+                pdfBtn.innerHTML = `${pdfIcon} <span>PDF</span>`;
                 pdfBtn.onclick = function() {
+                    showFloatingText(pdfBtn, "📄 Creating PDF...", true);
                     downloadSinglePDF(text);
                 };
 
@@ -129,9 +179,10 @@
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
+
         function downloadSinglePDF(specificText) {
             const tempBox = document.createElement("div");
-            tempBox.style.cssText = "padding: 25px; font-family: Arial, sans-serif; color: #000000; background: rgba(15, 23, 42, 0.2); line-height: 1.6; font-size: 14px;";
+            tempBox.style.cssText = "padding: 25px; font-family: Arial, sans-serif; color: #000000; background: #ffffff; line-height: 1.6; font-size: 14px;";
             tempBox.innerText = specificText;
 
             const options = {
