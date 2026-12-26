@@ -99,16 +99,19 @@
 
         function speak(text) {
             if (isMuted) return;
-            if ('speechSynthesis' in window) {
-              window.speechSynthesis.cancel();
-              const cleanText = text.replace(/[*#_`]/g, "");
-              const speech = new SpeechSynthesisUtterance(cleanText);
-              speech.lang = "hi-IN";
-              window.speechSynthesis.speak(speech);
-            } else {
-              console.log("Speech synthesis is not supported in this app.");
-            }
+            try {
+              if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+                const cleanText = text.replace(/[*#_`]/g, "");
+                const speech = new SpeechSynthesisUtterance(cleanText);
+                speech.lang = "hi-IN";
+                window.speechSynthesis.speak(speech);
+              }
+            } catch (error) {
+              console.log("Speech error ignored:", error);
+              }
         }
+
 
 
         function handleEnter(event) {
