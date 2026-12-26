@@ -5,9 +5,28 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+#bgWallpaper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover; /* Bina khiche poori screen bharega */
+    z-index: -2;
+    pointer-events: none; /* Clicks block nahi honge */
+}
+
+/* Text ko saaf padhne ke liye halka dark filter */
+.bg-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.55); /* Kam/zyada karne ke liye 0.55 badlein */
+    z-index: -1;
+    pointer-events: none;
+}
+
 
 body {
-    background-color: black;
     color: #e2e8f0;
     min-height: 100vh;
     display: flex;
