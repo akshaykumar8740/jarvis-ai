@@ -105,16 +105,21 @@
 
         // 1. Copy Button
                 const copyBtn = document.createElement("button");
-                copyBtn.innerText = "📋 Copy";
-                copyBtn.style.cssText = "padding: 4px 8px; font-size: 0.75rem; background: rgba(0, 243, 255, 0.15); color: #00f3ff; border: 1px solid #00f3ff; border-radius: 6px; cursor: pointer; font-weight: bold;";
+                copyBtn.innerText = "©️";
+                copyBtn.style.cssText = "padding: 4px 8px; font-size: 0.75rem; background: rgba(15, 23, 42, 0.6); color: #00f3ff; border: 1px solid #00f3ff; border-radius: 6px; cursor: pointer; font-weight: bold;";
                 copyBtn.onclick = function() {
                     navigator.clipboard.writeText(text);
-                    copyBtn.innerText = "✅ Copied!";
-                    setTimeout(() => { copyBtn.innerText = "📋 Copy"; }, 2000);
+                    copyBtn.innerText = "✅";
+                    setTimeout(() => { copyBtn.innerText = "©️"; }, 2000);
                 };
                // 2. PDF Button
                 const pdfBtn = document.createElement("button");
-                pdfBtn.innerText = "📄 PDF";
+                pdfBtn.innerText = " ____  ____  _____ 
+                                    |  _ \|  _ \|  ___|
+                                    | |_) | | | | |_   
+                                    |  __/| |_| |  _|  
+                                    |_|   |____/|_|    
+                                    ";
                 pdfBtn.style.cssText = "padding: 4px 8px; font-size: 0.75rem; background: #00f3ff; color: #020617; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;";
                 pdfBtn.onclick = function() {
                     downloadSinglePDF(text);
