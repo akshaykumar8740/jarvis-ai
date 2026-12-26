@@ -114,13 +114,8 @@
                 };
                // 2. PDF Button
                 const pdfBtn = document.createElement("button");
-                pdfBtn.innerText = " ____  ____  _____ 
-                                    |  _ \|  _ \|  ___|
-                                    | |_) | | | | |_   
-                                    |  __/| |_| |  _|  
-                                    |_|   |____/|_|    
-                                    ";
-                pdfBtn.style.cssText = "padding: 4px 8px; font-size: 0.75rem; background: #00f3ff; color: #020617; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;";
+                pdfBtn.innerText = "PDF";
+                pdfBtn.style.cssText = "padding: 4px 8px; font-size: 0.75rem; background: rgba(15, 23, 42, 0.2); color: blue; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;";
                 pdfBtn.onclick = function() {
                     downloadSinglePDF(text);
                 };
@@ -136,7 +131,7 @@
 
         function downloadSinglePDF(specificText) {
             const tempBox = document.createElement("div");
-            tempBox.style.cssText = "padding: 25px; font-family: Arial, sans-serif; color: #000000; background: #ffffff; line-height: 1.6; font-size: 14px;";
+            tempBox.style.cssText = "padding: 25px; font-family: Arial, sans-serif; color: #000000; background: rgba(15, 23, 42, 0.2); line-height: 1.6; font-size: 14px;";
             tempBox.innerText = specificText;
 
             const options = {
