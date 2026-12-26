@@ -4,41 +4,7 @@
     box-sizing: border-box;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
-.mech-clock-stage {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    opacity: 0.32; /* Background mein saaf dikhe par chat disturb na kare */
-    pointer-events: none; /* Clicks bilkul block nahi honge */
-    z-index: 0;
-    overflow: hidden;
-    perspective: 1000px;
-}
 
-.mech-svg {
-    width: 100%;
-    height: 100%;
-    transform: scale(1.03);
-    animation: mech3DBreathe 10s ease-in-out infinite alternate;
-}
-
-/* Interlocking Gear Rotations */
-.gear-cw-slow  { animation: spinCW 45s linear infinite; }
-.gear-ccw-slow { animation: spinCCW 45s linear infinite; }
-.gear-cw-med   { animation: spinCW 24s linear infinite; }
-.gear-ccw-med  { animation: spinCCW 24s linear infinite; }
-.gear-cw-fast  { animation: spinCW 10s linear infinite; }
-.gear-ccw-fast { animation: spinCCW 10s linear infinite; }
-
-@keyframes spinCW  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-
-/* Subtle 3D Depth Movement */
-@keyframes mech3DBreathe {
-    0%   { transform: rotateX(4deg) rotateY(-4deg) scale(1.02); }
-    100% { transform: rotateX(-4deg) rotateY(4deg) scale(1.05); }
-}
 
 body {
     background-color: black;
