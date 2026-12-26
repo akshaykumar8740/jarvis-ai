@@ -6,8 +6,7 @@
     <title>Nirankari AI</title>
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="stylesheet" href="style.css">
-    <script src="https://cloudflare.com"></script>
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         .action-btn-group { margin-top: 10px; display: flex; gap: 10px; position: relative; z-index: 10; }
         .deco-btn {
@@ -181,18 +180,46 @@
 
 
         function downloadSinglePDF(specificText) {
+            // 1. Agar library load nahi hui ya Android WebView download block kar raha ho toh Print-to-PDF fallback
+            if (typeof html2pdf === "undefined") {
+                openPrintFallback(specificText);
+                return;
+            }
+
             const tempBox = document.createElement("div");
             tempBox.style.cssText = "padding: 25px; font-family: Arial, sans-serif; color: #000000; background: #ffffff; line-height: 1.6; font-size: 14px;";
-            tempBox.innerText = specificText;
+            tempBox.innerHTML = `<h3 style="color:#0f172a; border-bottom:1px solid #ccc; padding-bottom:8px;">Nirankari AI • Dhan Nirankar Ji</h3><p style="white-space: pre-wrap;">${specificText}</p>`;
 
             const options = {
                 margin: 10,
                 filename: 'Nirankari-AI-Response.pdf',
-                html2canvas: { scale: 2 },
+                html2canvas: { scale: 2, useCORS: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
 
-            html2pdf().set(options).from(tempBox).save();
+            html2pdf().set(options).from(tempBox).save().catch(() => {
+                openPrintFallback(specificText);
+            });
+        }
+
+        // Android APK ke liye 100% working PDF fallback
+        function openPrintFallback(text) {
+            const printWin = window.open('', '_blank');
+            if (printWin) {
+                printWin.document.write(`
+                    <html>
+                    <head><title>Nirankari AI PDF</title></head>
+                    <body style="font-family: Arial, sans-serif; padding: 25px; line-height: 1.6;">
+                        <h2 style="border-bottom: 1px solid #333; padding-bottom: 8px;">Nirankari AI • Dhan Nirankar Ji</h2>
+                        <div style="white-space: pre-wrap; font-size: 14px;">${text}</div>
+                        <script>window.onload = function() { window.print(); };<\/script>
+                    </body>
+                    </html>
+                `);
+                printWin.document.close();
+            } else {
+                alert("PDF save karne ke liye pop-up permission allow karein.");
+            }
         }
 
         function speak(text) {
