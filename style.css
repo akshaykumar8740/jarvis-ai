@@ -4,16 +4,61 @@
     box-sizing: border-box;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
-.clock-bg {
+.holo-clock-stage {
     position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 340px;
-    height: 340px;
-    opacity: 0.18; /* Halka rakha hai taaki chat saaf padhi jaye */
+    width: 380px;
+    height: 380px;
+    perspective: 900px; /* 3D Depth */
+    opacity: 0.28; /* Readable aur visible */
     pointer-events: none; /* Clicks block nahi honge */
     z-index: 0;
+}
+
+.holo-3d-rig {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: float4D 8s ease-in-out infinite alternate;
+}
+
+.holo-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 12px rgba(0, 243, 255, 0.7)) drop-shadow(0 0 25px rgba(0, 102, 255, 0.4));
+}
+
+/* Holographic Rotating Rings */
+.ring { fill: none; transform-origin: 150px 150px; }
+.ring-outer-1 { stroke: #00f3ff; stroke-width: 2; stroke-dasharray: 25 10 5 10; animation: spinCW 25s linear infinite; }
+.ring-outer-2 { stroke: #ff0055; stroke-width: 1.5; stroke-dasharray: 40 20 8 20; opacity: 0.8; animation: spinCCW 18s linear infinite; }
+.ring-inner-ticks { stroke: #00f3ff; stroke-width: 4; stroke-dasharray: 2 13.7; opacity: 0.7; }
+.ring-cyber { stroke: #38bdf8; stroke-width: 1; stroke-dasharray: 12 6; animation: spinCW 40s linear infinite; }
+
+/* Radar Scanner */
+.radar-beam { transform-origin: 150px 150px; animation: spinCW 4s linear infinite; }
+
+/* Suiyan (Hands) */
+.hand { stroke-linecap: round; transform-origin: 150px 150px; }
+.hour { stroke: #00f3ff; stroke-width: 5.5; filter: drop-shadow(0 0 6px #00f3ff); }
+.min { stroke: #38bdf8; stroke-width: 3.5; filter: drop-shadow(0 0 6px #38bdf8); }
+.sec { stroke: #ff0055; stroke-width: 1.8; filter: drop-shadow(0 0 8px #ff0055); }
+
+.core-pulse { animation: pulseCore 1s ease-in-out infinite alternate; }
+
+/* 4D Gyroscopic Tilt & Rotation Animations */
+@keyframes float4D {
+    0%   { transform: rotateX(22deg) rotateY(-18deg) rotateZ(-4deg) scale(0.96); }
+    50%  { transform: rotateX(-15deg) rotateY(20deg) rotateZ(4deg) scale(1.04); }
+    100% { transform: rotateX(18deg) rotateY(15deg) rotateZ(-2deg) scale(0.98); }
+}
+
+@keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes pulseCore { from { r: 3; opacity: 0.7; } to { r: 6; opacity: 1; } }
+
 }
 .analog-clock { width: 100%; height: 100%; filter: drop-shadow(0 0 8px #00f3ff); }
 .clock-ring { fill: none; stroke: #00f3ff; stroke-width: 1.5; stroke-dasharray: 4 4; }
