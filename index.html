@@ -38,7 +38,18 @@
 </head>
 
 <body>
-    <div id="bg-clock">00:00:00</div>
+    <div class="clock-bg">
+            <svg viewBox="0 0 200 200" class="analog-clock">
+                <circle cx="100" cy="100" r="90" class="clock-ring" />
+                <circle cx="100" cy="100" r="78" class="clock-ring-inner" />
+                <!-- Suiyan (Hands) -->
+                <line id="hourHand" x1="100" y1="100" x2="100" y2="55" class="hand hour" />
+                <line id="minHand" x1="100" y1="100" x2="100" y2="35" class="hand min" />
+                <line id="secHand" x1="100" y1="100" x2="100" y2="25" class="hand sec" />
+                <circle cx="100" cy="100" r="4" fill="#00f3ff" />
+            </svg>
+    </div>
+
     <div class="container">
         <div class="header">
             <div class="arc-reactor">
@@ -366,6 +377,19 @@
                 setStatus("Error");
             }
         }
+        function updateLiveClock() {
+            const now = new Date();
+            const sec = now.getSeconds();
+            const min = now.getMinutes();
+            const hr = now.getHours() % 12;
+
+            document.getElementById("secHand").style.transform = `rotate(${sec * 6}deg)`;
+            document.getElementById("minHand").style.transform = `rotate(${min * 6 + sec * 0.1}deg)`;
+            document.getElementById("hourHand").style.transform = `rotate(${hr * 30 + min * 0.5}deg)`;
+        }
+        setInterval(updateLiveClock, 1000);
+        updateLiveClock();
+
     </script>
 </body>
 </html>
