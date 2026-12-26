@@ -27,6 +27,7 @@
 
 
 body {
+    background: cover;
     color: #e2e8f0;
     min-height: 100vh;
     display: flex;
