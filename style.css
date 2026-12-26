@@ -8,7 +8,7 @@
 body {
     background-image: url("icon.png");
     background-size: 100% 100%;
-    background-position: fit-content;
+    background-position: cover;
     background-repeat: no-repeat;
     color: #e2e8f0;
     min-height: 100vh;
