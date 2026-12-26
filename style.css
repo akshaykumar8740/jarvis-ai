@@ -4,19 +4,24 @@
     box-sizing: border-box;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
-#bg-clock {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%); /* Clock ko screen ke bilkul beech mein rakhne ke liye */
-  font-size: 12vw; /* Screen ke size ke hisaab se bada font */
-  font-weight: bold;
-  font-family: monospace;
-  color: rgba(0, 243, 255, 0.15); /* Halka transparent cyan rang taaki background jaisa lage */
-  z-index: -1; /* Sabse peeche rakhne ke liye */
-  pointer-events: none; /* Taaki clock ke upar click karne par bhi neeche ke buttons kaam karein */
-  user-select: none; /* Text select hone se rokne ke liye */
+.clock-bg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 340px;
+    height: 340px;
+    opacity: 0.18; /* Halka rakha hai taaki chat saaf padhi jaye */
+    pointer-events: none; /* Clicks block nahi honge */
+    z-index: 0;
 }
+.analog-clock { width: 100%; height: 100%; filter: drop-shadow(0 0 8px #00f3ff); }
+.clock-ring { fill: none; stroke: #00f3ff; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.clock-ring-inner { fill: none; stroke: #00f3ff; stroke-width: 0.8; opacity: 0.6; }
+.hand { stroke-linecap: round; transform-origin: 100px 100px; }
+.hour { stroke: #00f3ff; stroke-width: 4; }
+.min { stroke: #00f3ff; stroke-width: 2.5; }
+.sec { stroke: #ff6b81; stroke-width: 1.2; }
 
 body {
     background-image: url("icon.png");
