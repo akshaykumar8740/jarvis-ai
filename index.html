@@ -38,17 +38,50 @@
 </head>
 
 <body>
-    <div class="clock-bg">
-            <svg viewBox="0 0 200 200" class="analog-clock">
-                <circle cx="100" cy="100" r="90" class="clock-ring" />
-                <circle cx="100" cy="100" r="78" class="clock-ring-inner" />
-                <!-- Suiyan (Hands) -->
-                <line id="hourHand" x1="100" y1="100" x2="100" y2="55" class="hand hour" />
-                <line id="minHand" x1="100" y1="100" x2="100" y2="35" class="hand min" />
-                <line id="secHand" x1="100" y1="100" x2="100" y2="25" class="hand sec" />
-                <circle cx="100" cy="100" r="4" fill="#00f3ff" />
-            </svg>
-    </div>
+        <div class="holo-clock-stage">
+            <div class="holo-3d-rig">
+                <svg viewBox="0 0 300 300" class="holo-svg">
+                    <defs>
+                        <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#00f3ff" stop-opacity="0.4" />
+                            <stop offset="60%" stop-color="#0066ff" stop-opacity="0.1" />
+                            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                        </radialGradient>
+                        <linearGradient id="radarSweep" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#00f3ff" stop-opacity="0.45" />
+                            <stop offset="100%" stop-color="#00f3ff" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- 4D Energy Aura -->
+                    <circle cx="150" cy="150" r="140" fill="url(#coreGlow)" />
+
+                    <!-- Outer Counter-Rotating HUD Rings -->
+                    <circle cx="150" cy="150" r="138" class="ring ring-outer-1" />
+                    <circle cx="150" cy="150" r="126" class="ring ring-outer-2" />
+                    <circle cx="150" cy="150" r="112" class="ring ring-inner-ticks" />
+                    <circle cx="150" cy="150" r="95" class="ring ring-cyber" />
+
+                    <!-- 4D Radar Scanner Beam -->
+                    <path d="M150,150 L150,15 A135,135 0 0,1 265,80 Z" fill="url(#radarSweep)" class="radar-beam" />
+
+                    <!-- 12 Hour Markers (Generated via JS) -->
+                    <g id="clockTicks"></g>
+        
+                    <!-- Glowing 3D Hands (Suiyan) -->
+                    <g class="hands-layer">
+                        <line id="hourHand" x1="150" y1="150" x2="150" y2="85" class="hand hour" />
+                        <line id="minHand" x1="150" y1="150" x2="150" y2="55" class="hand min" />
+                        <line id="secHand" x1="150" y1="168" x2="150" y2="38" class="hand sec" />
+                    </g>
+
+            <!-- Arc Reactor Center Core -->
+                    <circle cx="150" cy="150" r="10" fill="#020617" stroke="#00f3ff" stroke-width="2.5" />
+                    <circle cx="150" cy="150" r="4" fill="#ff0055" class="core-pulse" />
+                </svg>
+            </div>
+        </div>
+
 
     <div class="container">
         <div class="header">
@@ -376,19 +409,37 @@
                 addMessage("Error: " + err.message, "jarvis");
                 setStatus("Error");
             }
+            }
+                // 12 Holographic Markers banana
+        const ticksGroup = document.getElementById("clockTicks");
+        for (let i = 0; i < 12; i++) {
+            const angle = i * 30;
+            const tick = document.createElementNS("http://w3.org", "line");
+            tick.setAttribute("x1", "150");
+            tick.setAttribute("y1", i % 3 === 0 ? "22" : "26");
+            tick.setAttribute("x2", "150");
+            tick.setAttribute("y2", "35");
+            tick.setAttribute("stroke", i % 3 === 0 ? "#ff0055" : "#00f3ff");
+            tick.setAttribute("stroke-width", i % 3 === 0 ? "3" : "1.5");
+            tick.setAttribute("transform", `rotate(${angle} 150 150)`);
+            ticksGroup.appendChild(tick);
         }
-        function updateLiveClock() {
+
+        // Smooth 4D Live Clock Engine
+        function updateHoloClock() {
             const now = new Date();
-            const sec = now.getSeconds();
-            const min = now.getMinutes();
-            const hr = now.getHours() % 12;
+            const ms = now.getMilliseconds();
+            const sec = now.getSeconds() + ms / 1000;
+            const min = now.getMinutes() + sec / 60;    
+            const hr = (now.getHours() % 12) + min / 60;
 
             document.getElementById("secHand").style.transform = `rotate(${sec * 6}deg)`;
-            document.getElementById("minHand").style.transform = `rotate(${min * 6 + sec * 0.1}deg)`;
-            document.getElementById("hourHand").style.transform = `rotate(${hr * 30 + min * 0.5}deg)`;
+            document.getElementById("minHand").style.transform = `rotate(${min * 6}deg)`;
+            document.getElementById("hourHand").style.transform = `rotate(${hr * 30}deg)`;
+
+            requestAnimationFrame(updateHoloClock);
         }
-        setInterval(updateLiveClock, 1000);
-        updateLiveClock();
+        updateHoloClock();
 
     </script>
 </body>
