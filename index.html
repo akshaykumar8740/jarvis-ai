@@ -6,6 +6,7 @@
     <title>Nirankari AI</title>
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="stylesheet" href="style.css">
+    <script src="https://cloudflare.com"></script>
 </head>
 
 <body>
@@ -92,25 +93,79 @@
             const msgDiv = document.createElement("div");
             msgDiv.classList.add("msg");
             msgDiv.classList.add(sender === "user" ? "user-msg" : "jarvis-msg");
-            msgDiv.innerText = text;
+
+            const textSpan = document.createElement("div");
+            textSpan.innerText = text;
+            msgDiv.appendChild(textSpan);
+
+         // Sirf Jarvis ke jawab ke neeche PDF aur Copy buttons lagane ke liye
+            if (sender === "jarvis") {
+                const btnGroup = document.createElement("div");
+                btnGroup.style.cssText = "margin-top: 8px; display: flex; gap: 8px;";
+
+        // 1. Copy Button
+                const copyBtn = document.createElement("button");
+                copyBtn.innerText = "📋 Copy";
+                copyBtn.style.cssText = "padding: 4px 8px; font-size: 0.75rem; background: rgba(0, 243, 255, 0.15); color: #00f3ff; border: 1px solid #00f3ff; border-radius: 6px; cursor: pointer; font-weight: bold;";
+                copyBtn.onclick = function() {
+                    navigator.clipboard.writeText(text);
+                    copyBtn.innerText = "✅ Copied!";
+                    setTimeout(() => { copyBtn.innerText = "📋 Copy"; }, 2000);
+                };
+               // 2. PDF Button
+                const pdfBtn = document.createElement("button");
+                pdfBtn.innerText = "📄 PDF";
+                pdfBtn.style.cssText = "padding: 4px 8px; font-size: 0.75rem; background: #00f3ff; color: #020617; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;";
+                pdfBtn.onclick = function() {
+                    downloadSinglePDF(text);
+                };
+
+                btnGroup.appendChild(copyBtn);
+                btnGroup.appendChild(pdfBtn);
+                msgDiv.appendChild(btnGroup);
+            }
+
             chatBox.appendChild(msgDiv);
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
-        function speak(text) {
-            if (isMuted) return;
-            try {
-              if (window.speechSynthesis) {
-                window.speechSynthesis.cancel();
-                const cleanText = text.replace(/[*#_`]/g, "");
-                const speech = new SpeechSynthesisUtterance(cleanText);
-                speech.lang = "hi-IN";
-                window.speechSynthesis.speak(speech);
-              }
-            } catch (error) {
-              console.log("Speech error ignored:", error);
-              }
+        function downloadSinglePDF(specificText) {
+            const tempBox = document.createElement("div");
+            tempBox.style.cssText = "padding: 25px; font-family: Arial, sans-serif; color: #000000; background: #ffffff; line-height: 1.6; font-size: 14px;";
+            tempBox.innerText = specificText;
+
+            const options = {
+                margin: 10,
+                filename: 'Nirankari-AI-Response.pdf',
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(options).from(tempBox).save();
         }
+
+        function speak(text) {
+            if (isMuted || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const cleanText = text.replace(/[*#_`~>]/g, "").replace(/\n+/g, ". ").trim();
+                const voices = window.speechSynthesis.getVoices();
+                const hindiVoice = voices.find(v => v.lang.includes("hi-IN") || v.name.toLowerCase().includes("hindi"));
+
+                // Lambe jawab ko chote sentences mein tod kar bina ruke bulwana
+                const sentences = cleanText.match(/[^।.!?]+[।.!?]*/g) || [cleanText];
+                sentences.forEach((sentence) => {
+                    const trimmed = sentence.trim();
+                    if (!trimmed) return;
+                    const speech = new SpeechSynthesisUtterance(trimmed);
+                    if (hindiVoice) speech.voice = hindiVoice;
+                    speech.lang = "hi-IN";
+                    speech.rate = 0.95;
+                    window.speechSynthesis.speak(speech);
+                });
+            } catch (e) {}
+        }
+
 
 
 
@@ -198,8 +253,10 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: "Answer briefly and helpfully like a Nirankari or a Friend, If the user speaks or writes in Hindi or Hinglish, ALWAYS write your reply in Hindi Devanagari script (हिंदी में लिखें, Roman Hinglish mein nahi). If the user uses pure English, reply in English: " + command }] }]
+                        contents: [{ parts: [{ text: "Give a complete, clear answer without cutting short like a Nirankari And Friend. Write Hindi/Hinglish replies in Devanagari script (हिंदी में लिखें): " + command }] }],
+                        generationConfig: { maxOutputTokens: 2048 }
                     })
+
                 });
 
                 const data = await res.json();
