@@ -4,6 +4,19 @@
     box-sizing: border-box;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
+#bg-clock {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); /* Clock ko screen ke bilkul beech mein rakhne ke liye */
+  font-size: 12vw; /* Screen ke size ke hisaab se bada font */
+  font-weight: bold;
+  font-family: monospace;
+  color: rgba(0, 243, 255, 0.15); /* Halka transparent cyan rang taaki background jaisa lage */
+  z-index: -1; /* Sabse peeche rakhne ke liye */
+  pointer-events: none; /* Taaki clock ke upar click karne par bhi neeche ke buttons kaam karein */
+  user-select: none; /* Text select hone se rokne ke liye */
+}
 
 body {
     background-image: url("icon.png");
