@@ -38,50 +38,98 @@
 </head>
 
 <body>
-        <div class="holo-clock-stage">
-            <div class="holo-3d-rig">
-                <svg viewBox="0 0 300 300" class="holo-svg">
-                    <defs>
-                        <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stop-color="#00f3ff" stop-opacity="0.4" />
-                            <stop offset="60%" stop-color="#0066ff" stop-opacity="0.1" />
-                            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
-                        </radialGradient>
-                        <linearGradient id="radarSweep" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#00f3ff" stop-opacity="0.45" />
-                            <stop offset="100%" stop-color="#00f3ff" stop-opacity="0" />
-                        </linearGradient>
-                    </defs>
+<div class="mech-clock-stage">
+    <svg viewBox="0 0 360 640" class="mech-svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+            <!-- Metallic Silver & Bronze Gradients -->
+            <linearGradient id="steelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e2e8f0" />
+                <stop offset="45%" stop-color="#64748b" />
+                <stop offset="100%" stop-color="#0f172a" />
+            </linearGradient>
+            <linearGradient id="bronzeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f59e0b" />
+                <stop offset="50%" stop-color="#92400e" />
+                <stop offset="100%" stop-color="#451a03" />
+            </linearGradient>
+            <linearGradient id="darkPlate" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1e293b" />
+                <stop offset="100%" stop-color="#090d16" />
+            </linearGradient>
+            <!-- Carbon Fiber Pattern -->
+            <pattern id="carbonPattern" width="8" height="8" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" fill="#111827" />
+                <path d="M0 4L4 0L8 4L4 8Z" fill="#1f2937" />
+            </pattern>
+            <filter id="mechShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.85" />
+            </filter>
+        </defs>
 
-                    <!-- 4D Energy Aura -->
-                    <circle cx="150" cy="150" r="140" fill="url(#coreGlow)" />
+        <!-- Industrial Armored Frame & Carbon Plates -->
+        <rect width="360" height="640" fill="url(#darkPlate)" />
+        <path d="M15,15 H180 V45 H45 V310 H15 Z" fill="url(#carbonPattern)" stroke="url(#steelGrad)" stroke-width="2" filter="url(#mechShadow)" />
+        <path d="M345,625 H180 V595 H315 V330 H345 Z" fill="url(#carbonPattern)" stroke="url(#steelGrad)" stroke-width="2" filter="url(#mechShadow)" />
 
-                    <!-- Outer Counter-Rotating HUD Rings -->
-                    <circle cx="150" cy="150" r="138" class="ring ring-outer-1" />
-                    <circle cx="150" cy="150" r="126" class="ring ring-outer-2" />
-                    <circle cx="150" cy="150" r="112" class="ring ring-inner-ticks" />
-                    <circle cx="150" cy="150" r="95" class="ring ring-cyber" />
+        <!-- Diagonal Metallic Braces -->
+        <polygon points="150,235 345,260 345,295 165,265" fill="url(#bronzeGrad)" opacity="0.7" filter="url(#mechShadow)" />
+        <polygon points="15,360 210,395 195,425 15,385" fill="url(#steelGrad)" opacity="0.6" filter="url(#mechShadow)" />
 
-                    <!-- 4D Radar Scanner Beam -->
-                    <path d="M150,150 L150,15 A135,135 0 0,1 265,80 Z" fill="url(#radarSweep)" class="radar-beam" />
+        <!-- ==================== TOP MAIN DIAL (HOURS & MINUTES) ==================== -->
+        <g transform="translate(225, 145)" filter="url(#mechShadow)">
+            <circle r="115" fill="#090d16" stroke="url(#steelGrad)" stroke-width="5" />
+            <g id="topOuterGear" class="gear-cw-slow"></g>
+            <g id="topBronzeGear" class="gear-ccw-med"></g>
+            <circle r="68" fill="none" stroke="url(#steelGrad)" stroke-width="6" />
+            <circle r="48" fill="none" stroke="url(#bronzeGrad)" stroke-width="3" stroke-dasharray="15 8" />
 
-                    <!-- 12 Hour Markers (Generated via JS) -->
-                    <g id="clockTicks"></g>
-        
-                    <!-- Glowing 3D Hands (Suiyan) -->
-                    <g class="hands-layer">
-                        <line id="hourHand" x1="150" y1="150" x2="150" y2="85" class="hand hour" />
-                        <line id="minHand" x1="150" y1="150" x2="150" y2="55" class="hand min" />
-                        <line id="secHand" x1="150" y1="168" x2="150" y2="38" class="hand sec" />
-                    </g>
+            <!-- Tourbillon Bridge -->
+            <path d="M-75,0 H75 M0,-75 V75" stroke="url(#steelGrad)" stroke-width="5" stroke-linecap="round" />
+            <circle cx="-55" cy="0" r="7" fill="url(#steelGrad)" />
+            <circle cx="55" cy="0" r="7" fill="url(#steelGrad)" />
 
-            <!-- Arc Reactor Center Core -->
-                    <circle cx="150" cy="150" r="10" fill="#020617" stroke="#00f3ff" stroke-width="2.5" />
-                    <circle cx="150" cy="150" r="4" fill="#ff0055" class="core-pulse" />
-                </svg>
-            </div>
-        </div>
+            <!-- Live Skeleton Hands (Top Clock) -->
+            <g id="topHourHand">
+                <polygon points="0,-58 -8,-15 0,10 8,-15" fill="url(#steelGrad)" stroke="#00f3ff" stroke-width="0.8" />
+            </g>
+            <g id="topMinHand">
+                <polygon points="0,-88 -6,-20 0,14 6,-20" fill="url(#bronzeGrad)" stroke="#ffffff" stroke-width="0.8" />
+            </g>
+            <circle r="14" fill="url(#steelGrad)" stroke="#0f172a" stroke-width="2" />
+            <circle r="5" fill="#00f3ff" />
+        </g>
 
+        <!-- ==================== MIDDLE INTERLOCKING GEARS ==================== -->
+        <g transform="translate(115, 295)" filter="url(#mechShadow)">
+            <circle r="52" fill="#090d16" stroke="url(#steelGrad)" stroke-width="3" />
+            <g transform="translate(-16, -14)"><g id="midGear1" class="gear-cw-fast"></g></g>
+            <g transform="translate(20, -6)"><g id="midGear2" class="gear-ccw-fast"></g></g>
+            <g transform="translate(-2, 22)"><g id="midGear3" class="gear-cw-fast"></g></g>
+        </g>
+
+        <!-- ==================== BOTTOM TOURBILLON DIAL (SECONDS & DAY) ==================== -->
+        <g transform="translate(145, 475)" filter="url(#mechShadow)">
+            <circle r="115" fill="#090d16" stroke="url(#bronzeGrad)" stroke-width="5" />
+            <g id="botOuterGear" class="gear-ccw-slow"></g>
+            <g id="botInnerGear" class="gear-cw-med"></g>
+            <circle r="66" fill="none" stroke="url(#steelGrad)" stroke-width="5" />
+
+            <!-- Skeleton Bridge -->
+            <path d="M-70,-35 L70,35 M-35,70 L35,-70" stroke="url(#steelGrad)" stroke-width="4" />
+
+            <!-- Live Skeleton Second & Sub-Minute Hands -->
+            <g id="botSecHand">
+                <polygon points="0,-92 -5,-25 0,20 5,-25" fill="#00f3ff" stroke="#ffffff" stroke-width="0.6" />
+            </g>
+            <circle r="16" fill="url(#bronzeGrad)" stroke="#0f172a" stroke-width="2" />
+            <circle r="6" fill="#00f3ff" />
+        </g>
+
+        <!-- Corner Decorative Bolts & Mini Gears -->
+        <g transform="translate(310, 235)"><g id="miniGear1" class="gear-ccw-fast"></g></g>
+        <g transform="translate(75, 575)"><g id="miniGear2" class="gear-cw-fast"></g></g>
+    </svg>
+</div>
 
     <div class="container">
         <div class="header">
@@ -409,37 +457,83 @@
                 addMessage("Error: " + err.message, "jarvis");
                 setStatus("Error");
             }
+                    // Automatic Mechanical Gear Teeth Generator
+        function buildGear(targetId, teeth, outerR, innerR, holeR, fillUrl) {
+            const group = document.getElementById(targetId);
+            if (!group) return;
+            let d = "";
+            const step = (Math.PI * 2) / teeth;
+
+            for (let i = 0; i < teeth; i++) {
+                const a0 = i * step;    
+                const a1 = a0 + step * 0.22;
+                const a2 = a0 + step * 0.50;
+                const a3 = a0 + step * 0.72;
+
+                const p0 = [Math.cos(a0) * innerR, Math.sin(a0) * innerR];
+                const p1 = [Math.cos(a1) * outerR, Math.sin(a1) * outerR];
+                const p2 = [Math.cos(a2) * outerR, Math.sin(a2) * outerR];
+                const p3 = [Math.cos(a3) * innerR, Math.sin(a3) * innerR];
+
+                d += (i === 0 ? `M${p0[0]},${p0[1]} ` : `L${p0[0]},${p0[1]} `) +
+                     `L${p1[0]},${p1[1]} L${p2[0]},${p2[1]} L${p3[0]},${p3[1]} `;
             }
-                // 12 Holographic Markers banana
-        const ticksGroup = document.getElementById("clockTicks");
-        for (let i = 0; i < 12; i++) {
-            const angle = i * 30;
-            const tick = document.createElementNS("http://w3.org", "line");
-            tick.setAttribute("x1", "150");
-            tick.setAttribute("y1", i % 3 === 0 ? "22" : "26");
-            tick.setAttribute("x2", "150");
-            tick.setAttribute("y2", "35");
-            tick.setAttribute("stroke", i % 3 === 0 ? "#ff0055" : "#00f3ff");
-            tick.setAttribute("stroke-width", i % 3 === 0 ? "3" : "1.5");
-            tick.setAttribute("transform", `rotate(${angle} 150 150)`);
-            ticksGroup.appendChild(tick);
+            d += "Z";
+
+            const gearPath = document.createElementNS("http://w3.org", "path");
+            gearPath.setAttribute("d", d);
+            gearPath.setAttribute("fill", fillUrl);
+            gearPath.setAttribute("stroke", "#090d16");
+            gearPath.setAttribute("stroke-width", "1");
+            group.appendChild(gearPath);
+
+            // Inner cutout ring & spokes
+            const innerHole = document.createElementNS("http://w3.org", "circle");
+            innerHole.setAttribute("r", holeR);
+            innerHole.setAttribute("fill", "#090d16");
+            innerHole.setAttribute("stroke", fillUrl);
+            innerHole.setAttribute("stroke-width", "3");
+            group.appendChild(innerHole);
+
+            for (let s = 0; s < 5; s++) {
+                const spoke = document.createElementNS("http://w3.org", "line");
+                spoke.setAttribute("x1", "0");
+                spoke.setAttribute("y1", "0");
+                spoke.setAttribute("x2", holeR);
+                spoke.setAttribute("y2", "0");
+                spoke.setAttribute("stroke", fillUrl);
+                spoke.setAttribute("stroke-width", "4");
+                spoke.setAttribute("transform", `rotate(${s * 72})`);
+                group.appendChild(spoke);
+            }
         }
 
-        // Smooth 4D Live Clock Engine
-        function updateHoloClock() {
+        // Build all interlocking gears matching the image layout
+        buildGear("topOuterGear", 48, 110, 98, 76, "url(#steelGrad)");
+        buildGear("topBronzeGear", 36, 94, 83, 62, "url(#bronzeGrad)");
+        buildGear("midGear1", 18, 24, 18, 10, "url(#steelGrad)");
+        buildGear("midGear2", 16, 21, 16, 9, "url(#bronzeGrad)");
+        buildGear("midGear3", 18, 24, 18, 10, "url(#steelGrad)");
+        buildGear("botOuterGear", 48, 110, 98, 76, "url(#bronzeGrad)");
+        buildGear("botInnerGear", 36, 94, 83, 62, "url(#steelGrad)");
+        buildGear("miniGear1", 14, 18, 13, 6, "url(#steelGrad)");
+        buildGear("miniGear2", 14, 18, 13, 6, "url(#bronzeGrad)");
+
+        // Live Mechanical Hands Engine
+        function runMechanicalClock() {
             const now = new Date();
             const ms = now.getMilliseconds();
             const sec = now.getSeconds() + ms / 1000;
-            const min = now.getMinutes() + sec / 60;    
+            const min = now.getMinutes() + sec / 60;
             const hr = (now.getHours() % 12) + min / 60;
 
-            document.getElementById("secHand").style.transform = `rotate(${sec * 6}deg)`;
-            document.getElementById("minHand").style.transform = `rotate(${min * 6}deg)`;
-            document.getElementById("hourHand").style.transform = `rotate(${hr * 30}deg)`;
+            document.getElementById("topHourHand").setAttribute("transform", `rotate(${hr * 30})`);
+            document.getElementById("topMinHand").setAttribute("transform", `rotate(${min * 6})`);
+            document.getElementById("botSecHand").setAttribute("transform", `rotate(${sec * 6})`);
 
-            requestAnimationFrame(updateHoloClock);
+            requestAnimationFrame(runMechanicalClock);
         }
-        updateHoloClock();
+        runMechanicalClock();
 
     </script>
 </body>
