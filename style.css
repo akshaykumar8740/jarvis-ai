@@ -69,10 +69,6 @@
 .sec { stroke: #ff6b81; stroke-width: 1.2; }
 
 body {
-    background-image: url("icon.png");
-    background-size: 100% 100%;
-    background-position: cover;
-    background-repeat: no-repeat;
     color: #e2e8f0;
     min-height: 100vh;
     display: flex;
