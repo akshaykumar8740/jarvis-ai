@@ -198,7 +198,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: "Answer briefly and helpfully in the same language (Hindi/Hinglish) like Nirankari and friend, name is Das: " + command }] }]
+                        contents: [{ parts: [{ text: "Answer briefly and helpfully like a Nirankari or a Friend, If the user speaks or writes in Hindi or Hinglish, ALWAYS write your reply in Hindi Devanagari script (हिंदी में लिखें, Roman Hinglish mein nahi). If the user uses pure English, reply in English: " + command }] }]
                     })
                 });
 
